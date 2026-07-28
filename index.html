@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="BakeFlow - Tu asistente de cocina personal">
+    <title>BakeFlow</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/style.css">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app">
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen">
+            <header class="app-header">
+                <h1 class="app-title">BakeFlow</h1>
+            </header>
+            
+            <main class="main-content">
+                <section class="recipes-section">
+                    <h2 class="section-title">Mis recetas</h2>
+                    <div id="recipe-list" class="recipe-list">
+                        <!-- Recipe cards will be inserted here -->
+                    </div>
+                    <button id="add-recipe-btn" class="add-recipe-btn">
+                        <span class="add-icon">➕</span>
+                        <span>Nueva receta</span>
+                    </button>
+                </section>
+            </main>
+        </div>
+
+        <!-- Create/Edit Recipe Screen -->
+        <div id="recipe-editor-screen" class="screen hidden">
+            <header class="app-header">
+                <button id="back-to-home" class="back-btn">← Volver</button>
+                <h1 class="app-title" id="editor-title">Nueva receta</h1>
+            </header>
+            
+            <main class="main-content editor-content">
+                <!-- General Information -->
+                <section class="editor-section">
+                    <h2 class="section-title">Información general</h2>
+                    <div class="form-group">
+                        <label for="recipe-name">Nombre</label>
+                        <input type="text" id="recipe-name" class="form-input" placeholder="Ej: Rollos de canela">
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-description">Descripción</label>
+                        <textarea id="recipe-description" class="form-textarea" placeholder="Descripción breve de la receta"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-category">Categoría</label>
+                        <input type="text" id="recipe-category" class="form-input" placeholder="Ej: Postres, Panadería">
+                    </div>
+                    <div class="form-group">
+                        <label for="recipe-notes">Notas</label>
+                        <textarea id="recipe-notes" class="form-textarea" placeholder="Notas adicionales o consejos"></textarea>
+                    </div>
+                </section>
+
+                <!-- Portions -->
+                <section class="editor-section">
+                    <h2 class="section-title">Porciones</h2>
+                    <div class="form-group">
+                        <label for="base-portions">Esta receta rinde</label>
+                        <div class="portions-input-group">
+                            <input type="number" id="base-portions" class="form-input portions-input" placeholder="4" min="1">
+                            <input type="text" id="portion-unit" class="form-input portions-input" placeholder="rollos">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="estimated-time">Tiempo aproximado (minutos)</label>
+                        <input type="number" id="estimated-time" class="form-input" placeholder="60" min="1">
+                    </div>
+                </section>
+
+                <!-- Ingredients -->
+                <section class="editor-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Ingredientes</h2>
+                        <button id="change-units-btn" class="secondary-btn">Cambiar unidades</button>
+                    </div>
+                    <div id="ingredients-list" class="ingredients-list">
+                        <!-- Ingredients will be inserted here -->
+                    </div>
+                    <button id="add-ingredient-btn" class="add-item-btn">+ Agregar ingrediente</button>
+                </section>
+
+                <!-- Preparation Steps -->
+                <section class="editor-section">
+                    <h2 class="section-title">Preparación</h2>
+                    <div id="steps-list" class="steps-list">
+                        <!-- Steps will be inserted here -->
+                    </div>
+                    <button id="add-step-btn" class="add-item-btn">+ Agregar paso</button>
+                </section>
+
+                <div class="editor-actions">
+                    <button id="save-recipe-btn" class="primary-btn">Guardar receta</button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Production Screen -->
+        <div id="production-screen" class="screen hidden">
+            <header class="app-header">
+                <button id="exit-production" class="back-btn">← Salir</button>
+                <h1 class="app-title" id="production-title">Producción</h1>
+            </header>
+            
+            <main class="main-content production-content">
+                <!-- Portion Selection -->
+                <div id="portion-selection" class="portion-selection">
+                    <h2 class="section-title">¿Cuántas porciones deseas preparar?</h2>
+                    <p class="portion-info">Esta receta rinde <span id="base-portion-display"></span></p>
+                    <div class="form-group">
+                        <label for="desired-portions">Cantidad deseada</label>
+                        <input type="number" id="desired-portions" class="form-input" min="1">
+                    </div>
+                    <button id="start-production-btn" class="primary-btn">Comenzar</button>
+                </div>
+
+                <!-- Production Flow -->
+                <div id="production-flow" class="production-flow hidden">
+                    <!-- Progress Bar -->
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <p class="progress-text">Paso <span id="current-step">1</span> de <span id="total-steps">1</span></p>
+                    </div>
+
+                    <!-- Current Step -->
+                    <div id="current-step-content" class="step-content">
+                        <h3 id="step-title" class="step-title"></h3>
+                        <p id="step-description" class="step-description"></p>
+                        
+                        <!-- Timer -->
+                        <div id="step-timer" class="step-timer hidden">
+                            <div class="timer-display">
+                                <span id="timer-time">00:00</span>
+                            </div>
+                            <div class="timer-controls">
+                                <button id="timer-start" class="timer-btn">Iniciar</button>
+                                <button id="timer-pause" class="timer-btn hidden">Pausar</button>
+                                <button id="timer-reset" class="timer-btn secondary">Reiniciar</button>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox -->
+                        <div class="step-checkbox">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="step-checkbox">
+                                <span>Completado</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="production-nav">
+                        <button id="prev-step" class="nav-btn secondary">Anterior</button>
+                        <button id="next-step" class="nav-btn primary">Siguiente</button>
+                    </div>
+                </div>
+
+                <!-- Completion Screen -->
+                <div id="completion-screen" class="completion-screen hidden">
+                    <div class="completion-content">
+                        <h2 class="completion-title">✓ Producción finalizada</h2>
+                        <div class="completion-stats">
+                            <p>Tiempo total: <span id="total-time"></span></p>
+                            <p>Cantidad producida: <span id="produced-amount"></span></p>
+                        </div>
+                        <button id="back-to-home-final" class="primary-btn">Volver al inicio</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/storage.js"></script>
+    <script src="scripts/converter.js"></script>
+    <script src="scripts/timer.js"></script>
+    <script src="scripts/recipes.js"></script>
+    <script src="scripts/ui.js"></script>
+    <script src="scripts/app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => console.log('Service Worker registrado'))
+                .catch(error => console.log('Service Worker error:', error));
+        }
+    </script>
+</body>
+</html>
